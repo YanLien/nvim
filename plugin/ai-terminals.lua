@@ -1,0 +1,22 @@
+local ai = require("config.ai")
+
+vim.api.nvim_create_user_command("AIHideToggle", ai.toggle_hidden_session, { desc = "Hide or restore AI session" })
+vim.api.nvim_create_user_command("AISessions", ai.choose_running, { desc = "Choose a running AI session" })
+vim.api.nvim_create_user_command("AINext", function()
+  ai.cycle(1)
+end, { desc = "Next AI session" })
+vim.api.nvim_create_user_command("AIPrevious", function()
+  ai.cycle(-1)
+end, { desc = "Previous AI session" })
+
+local map = vim.keymap.set
+map("n", "<leader>am", ai.choose, { desc = "Open AI conversation menu" })
+map("n", "<leader>a]", "<cmd>AINext<cr>", { desc = "Next AI session" })
+map("n", "<leader>a[", "<cmd>AIPrevious<cr>", { desc = "Previous AI session" })
+map("n", "<leader>ah", ai.toggle_hidden_session, { desc = "Hide or restore AI session" })
+map("n", "<leader>as", function()
+  ai.add_context(false)
+end, { desc = "Add current file or tree entry to AI assistant" })
+map("x", "<leader>as", function()
+  ai.add_context(true)
+end, { desc = "Add selection to selected AI assistant" })

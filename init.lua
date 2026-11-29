@@ -18,7 +18,41 @@ if vim.env.SSH_TTY or vim.env.SSH_CONNECTION then
       cache_enabled = 0,
     }
   else
-    vim.g.clipboard = "osc52"
+    -- 很多终端允许 OSC 52 写入剪贴板，却出于安全原因不响应读取请求。
+    -- 为每个 selection 保留一份本地副本，避免普通 `p` 触发最长 10 秒的
+    -- OSC 52 查询等待。外部剪贴板内容请使用终端自身的粘贴快捷键。
+    local osc52 = require("vim.ui.clipboard.osc52")
+    local selections = {
+      ["+"] = { {}, "v" },
+      ["*"] = { {}, "v" },
+    }
+
+    local function copy(reg)
+      local osc52_copy = osc52.copy(reg)
+      return function(lines, regtype)
+        selections[reg] = { vim.deepcopy(lines), regtype }
+        osc52_copy(lines)
+      end
+    end
+
+    local function paste(reg)
+      return function()
+        return vim.deepcopy(selections[reg])
+      end
+    end
+
+    vim.g.clipboard = {
+      name = "OSC 52 (copy only)",
+      copy = {
+        ["+"] = copy("+"),
+        ["*"] = copy("*"),
+      },
+      paste = {
+        ["+"] = paste("+"),
+        ["*"] = paste("*"),
+      },
+      cache_enabled = 0,
+    }
   end
 end
 

@@ -1,30 +1,39 @@
-local function save()
-  local buf = vim.api.nvim_get_current_buf()
-
-  vim.api.nvim_buf_call(buf, function()
-    vim.cmd("silent! write")
-  end)
+if vim.g.auto_save == nil then
+  vim.g.auto_save = true
 end
 
-function ToggleAutoSave()
-  local flag = vim.g.auto_save or false
-  if flag then
-    vim.g.auto_save = false
-    vim.api.nvim_del_augroup_by_name("AutoSave")
-  else
-    vim.api.nvim_create_augroup("AutoSave", {
-      clear = true,
-    })
-    vim.api.nvim_create_autocmd({ "InsertLeave", "TextChanged" }, {
-      callback = save,
-      pattern = "*",
-      group = "AutoSave",
-    })
-    vim.g.auto_save = true
+local function save(event)
+  local buf = event.buf
+  local options = vim.bo[buf]
+  if
+    not vim.g.auto_save
+    or not options.modified
+    or options.buftype ~= ""
+    or options.readonly
+    or not options.modifiable
+    or vim.api.nvim_buf_get_name(buf) == ""
+  then
+    return
+  end
+
+  local confirm = vim.o.confirm
+  vim.o.confirm = false
+  local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
+    vim.cmd.update({ mods = { silent = true } })
+  end)
+  vim.o.confirm = confirm
+  if not ok then
+    vim.notify("Auto-save failed: " .. tostring(err), vim.log.levels.WARN)
   end
 end
 
-ToggleAutoSave()
-vim.api.nvim_create_user_command("ToggleAutoSave", ToggleAutoSave, {})
+vim.api.nvim_create_autocmd({ "InsertLeave", "TextChanged" }, {
+  group = vim.api.nvim_create_augroup("AutoSave", { clear = true }),
+  callback = save,
+})
+
+vim.api.nvim_create_user_command("ToggleAutoSave", function()
+  vim.g.auto_save = not vim.g.auto_save
+end, { desc = "Toggle automatic saving" })
 
 return {}

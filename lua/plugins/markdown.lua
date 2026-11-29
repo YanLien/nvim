@@ -7,6 +7,7 @@ return {
       vim.fn["mkdp#util#install"]()
     end,
     keys = {
+      { "<leader>cp", "<cmd>MarkdownPreviewToggle<cr>", desc = "which_key_ignore", ft = "markdown" },
       {
         "<leader>mp",
         ft = "markdown",

@@ -5,6 +5,13 @@
 vim.opt.clipboard = "unnamedplus"
 vim.opt.number = true
 vim.opt.relativenumber = false
+
+-- Default indentation. Filetype settings and EditorConfig can override it.
+vim.opt.expandtab = false
+vim.opt.tabstop = 4
+vim.opt.shiftwidth = 4
+vim.opt.softtabstop = 4
+
 vim.g.autoformat = false
 vim.b.autoformat = false
 
