@@ -1,11 +1,33 @@
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+local override = vim.env.LAZY
+local lazypath = override or vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+local entry = lazypath .. "/lua/lazy/init.lua"
 
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
-  -- bootstrap lazy.nvim
-  -- stylua: ignore
-  vim.fn.system({ "git", "clone", "--filter=blob:none", "https://github.com/folke/lazy.nvim.git", "--branch=stable", lazypath })
+if not vim.uv.fs_stat(entry) then
+  if override then
+    error("LAZY does not point to a lazy.nvim installation: " .. lazypath, 0)
+  end
+  if vim.fn.executable("git") ~= 1 then
+    error("Cannot install lazy.nvim: git was not found in PATH", 0)
+  end
+  local output = vim.fn.system({
+    "git",
+    "clone",
+    "--filter=blob:none",
+    "--branch=stable",
+    "https://github.com/folke/lazy.nvim.git",
+    lazypath,
+  })
+  if vim.v.shell_error ~= 0 then
+    error(
+      ("Failed to install lazy.nvim in %s (git exit %d)\n%s"):format(lazypath, vim.v.shell_error, vim.trim(output)),
+      0
+    )
+  end
+  if not vim.uv.fs_stat(entry) then
+    error("lazy.nvim installation is missing " .. entry, 0)
+  end
 end
-vim.opt.rtp:prepend(vim.env.LAZY or lazypath)
+vim.opt.rtp:prepend(lazypath)
 
 vim.g.lazyvim_check_order = false
 require("lazy").setup({

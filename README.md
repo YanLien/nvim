@@ -1,15 +1,42 @@
-# Neovim 快捷键
+# Neovim 配置与快捷键
 
 这套配置基于 LazyVim。`<Space>` 是 Leader，`<C-…>` 是 Ctrl，`<M-…>` 和 `<A-…>` 是 Alt，`<S-…>` 是 Shift。`<CR>` 是 Enter，`<NL>` 对应 Ctrl+J。组合键里的字母沿用 Neovim 的大小写写法，`cs` 和 `cS` 这样的按键序列区分大小写。
 
 `n` 普通模式，`x` 可视模式，`s` 选择模式，`o` 操作符等待模式，`i` 插入模式，`c` 命令行模式，`t` 终端模式。
 
+- [安装与更新](#安装与更新)
 - [功能分组](#功能分组)
 - [常用和自定义](#常用和自定义)
 - [全局映射](#全局映射)
 - [文件类型和-lsp](#文件类型和-lsp)
 - [插件窗口和补全](#插件窗口和补全)
 - [查看当前实际生效的映射](#查看当前实际生效的映射)
+
+## 安装与更新
+
+- 使用带 LuaJIT 的 Neovim 0.12 或更新版本，以及 Git 2.23 或更新版本。首次安装需要能访问 GitHub。
+- 文件搜索使用 `fd` 和 `rg`。安装 Tree-sitter 解析器需要 `tar`、`curl`、C 编译器和 `tree-sitter` CLI 0.26.1 或更新版本。
+- 用 `:Mason` 查看各语言的 LSP、格式化和调试工具。按需安装对应的语言运行时。
+
+下面的命令用独立的 `nvim-yanlien` 配置名启动，适合先在新机器上试用。
+
+```sh
+config_root="${XDG_CONFIG_HOME:-$HOME/.config}"
+git clone https://github.com/YanLien/nvim.git "$config_root/nvim-yanlien"
+NVIM_APPNAME=nvim-yanlien nvim
+```
+
+首次启动并完成插件安装后，运行 `:Lazy restore` 同步到仓库锁定的版本，重启后用 `:checkhealth` 检查本机依赖。要使用默认的 `nvim` 配置名，先备份现有的 `$config_root/nvim`，再克隆到该路径，之后直接运行 `nvim`。
+
+AI 功能按需安装。使用 `Space a m` 打开 AI 会话前，在运行 Neovim 的机器上安装并登录对应 CLI，确保 `codex`、`claude` 或 `copilot` 在 `PATH` 中。Copilot 行内建议使用 Neovim 里的 `:Copilot auth` 登录。[Codex CLI](https://developers.openai.com/codex/cli/reference) · [Claude Code CLI](https://code.claude.com/docs/en/cli-reference) · [Copilot CLI](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)
+
+用 `:Lazy update` 更新插件后，在仓库目录运行下面的检查。检查使用临时配置和已安装的插件，覆盖启动、分屏缩放、跨仓库 Git 选择器和 AI 浮窗的打开、隐藏及恢复。AI 测试使用模拟 CLI。使用独立配置名安装时，在命令前加上 `NVIM_APPNAME=nvim-yanlien`。
+
+```sh
+sh scripts/check.sh
+```
+
+检查通过后，可以将 `lazy-lock.json` 的变更随配置一起提交。需要回到上次提交的插件版本时，先恢复对应的 `lazy-lock.json`，再运行 `:Lazy restore` 并重启。
 
 ## 功能分组
 
