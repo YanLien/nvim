@@ -41,13 +41,16 @@ local function git_pickers()
   local editor = vim.api.nvim_get_current_win()
   local repo = cwd .. "/project"
   local file = repo .. "/example.txt"
+  local initial = repo .. "/initial.txt"
   vim.fn.mkdir(repo)
   git(cwd, "init", "-q")
   git(repo, "init", "-q")
   vim.fn.writefile({ "staged" }, file)
-  git(repo, "add", "example.txt")
+  vim.fn.writefile({ "initial" }, initial)
+  git(repo, "add", "example.txt", "initial.txt")
+  git(repo, "-c", "user.name=Test", "-c", "user.email=test@example.test", "commit", "-qm", "initial")
   vim.fn.writefile({ "working" }, file)
-  vim.cmd.edit(vim.fn.fnameescape(file))
+  vim.cmd.edit(vim.fn.fnameescape(initial))
   assert(vim.fn.getcwd() == cwd, "The Git fixture must open from a different repository")
 
   press(" fe")
@@ -73,7 +76,18 @@ local function git_pickers()
       return item and Snacks.picker.util.path(item) == file
     end)
     assert(picker:cwd() == repo, entry[1] .. " opened the wrong repository: " .. picker:cwd())
-    picker:close()
+    if entry[2] == "git_status" then
+      wait_for("Git status list did not open", function()
+        return picker.list.win:valid()
+      end)
+      vim.api.nvim_set_current_win(picker.list.win.win)
+      press("<CR>")
+      wait_for("Enter did not open the Git status file", function()
+        return picker.closed and vim.api.nvim_buf_get_name(0) == file
+      end)
+    else
+      picker:close()
+    end
   end
   vim.api.nvim_set_current_win(editor)
   io.stdout:write("OK Git pickers use the project repository\n")

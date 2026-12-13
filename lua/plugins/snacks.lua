@@ -188,7 +188,10 @@ return {
           },
           sources = {
             git_diff = review_source,
-            git_status = review_source,
+            git_status = vim.tbl_deep_extend("force", review_source, {
+              -- The fancy renderer can block input while building large diffs.
+              previewers = { diff = { style = "syntax" } },
+            }),
             projects = {
               win = {
                 input = {
